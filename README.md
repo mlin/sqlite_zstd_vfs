@@ -94,6 +94,7 @@ The extension also *includes* [web_vfs](https://github.com/mlin/sqlite_web_vfs).
 * Unix x86-64 oriented; help wanted for other platforms.
 * [EXCLUSIVE locking mode](https://www.sqlite.org/pragma.html#pragma_locking_mode) always applies (a writer excludes all other connections for the lifetime of its own connection).
   * Relaxing this is possible, but naturally demands rigorous concurrency testing. Help wanted.
+* `PRAGMA synchronous=OFF` does not mean here what it means in stock SQLite. With this VFS, a transaction committed under OFF is held in the outer database's still-open transaction and becomes durable only when the database is closed cleanly; if the process exits first, those committed transactions are lost — data and schema alike. `NORMAL`, `FULL`, and `EXTRA` are honored exactly. If you need crash safety, use `NORMAL`; for bulk loading, use the pattern in the Tuning section (OFF plus `outer_unsafe` inside one wrapping transaction), which is safe as written.
 * WAL mode isn't yet supported; do not touch.
 * Several SQLite settings need tuning to get good performance (see below).
 * Once more: **USE AT YOUR OWN RISK**
